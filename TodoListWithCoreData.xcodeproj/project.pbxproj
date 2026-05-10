@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		8B4E71AB2FADCF59006A6DB4 /* SnapKit in Frameworks */ = {isa = PBXBuildFile; productRef = 8B4E71AA2FADCF59006A6DB4 /* SnapKit */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		8B0C9E152F90D8F000BC27DB /* TodoListWithCoreData.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TodoListWithCoreData.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -23,6 +27,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				8B4E71AB2FADCF59006A6DB4 /* SnapKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -65,6 +70,7 @@
 			);
 			name = TodoListWithCoreData;
 			packageProductDependencies = (
+				8B4E71AA2FADCF59006A6DB4 /* SnapKit */,
 			);
 			productName = TodoListWithCoreData;
 			productReference = 8B0C9E152F90D8F000BC27DB /* TodoListWithCoreData.app */;
@@ -94,6 +100,9 @@
 			);
 			mainGroup = 8B0C9E0C2F90D8F000BC27DB;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				8B4E71A92FADCF59006A6DB4 /* XCRemoteSwiftPackageReference "snapkit" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 8B0C9E162F90D8F000BC27DB /* Products */;
 			projectDirPath = "";
@@ -345,6 +354,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		8B4E71A92FADCF59006A6DB4 /* XCRemoteSwiftPackageReference "snapkit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/snapkit/snapkit";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 5.7.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		8B4E71AA2FADCF59006A6DB4 /* SnapKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 8B4E71A92FADCF59006A6DB4 /* XCRemoteSwiftPackageReference "snapkit" */;
+			productName = SnapKit;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 8B0C9E0D2F90D8F000BC27DB /* Project object */;
 }
