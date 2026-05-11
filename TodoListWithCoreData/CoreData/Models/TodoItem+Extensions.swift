@@ -5,18 +5,21 @@ import CoreData
 //    CoreData tự track thay đổi — không cần setter thủ công
 
 @objc(TodoItem)
-public class TodoItem: NSManagedObject, Identifiable {
-    @NSManaged public var id: UUID
-    @NSManaged public var title: String
-    @NSManaged public var isCompleted: Bool
-    @NSManaged public var timestamp: Date
+class TodoItem: NSManagedObject, Identifiable {
+    @NSManaged var id: UUID
+    @NSManaged var title: String
+    @NSManaged var isCompleted: Bool
+    @NSManaged var timestamp: Date
+    @NSManaged var priority: Int16      // V2
+    @NSManaged var project: Project?    // V3
+    @NSManaged var tags: Set<Tag>?      // V3
 }
 
 // MARK: - Fetch Request Factory
 
 extension TodoItem {
 
-    @nonobjc public class func fetchRequest() -> NSFetchRequest<TodoItem> {
+    @nonobjc class func fetchRequest() -> NSFetchRequest<TodoItem> {
         return NSFetchRequest<TodoItem>(entityName: "TodoItem")
     }
 

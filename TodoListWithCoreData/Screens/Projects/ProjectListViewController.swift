@@ -3,20 +3,19 @@ import SnapKit
 import CoreData
 
 // MARK: - ProjectListViewController
-// Phase 1: Danh sách tất cả todos, group theo isCompleted
-// Phase 2+: Sẽ update thành danh sách Projects sau khi có Relationship
+// Danh sách các Projects
 
 final class ProjectListViewController: UIViewController {
 
     // MARK: - Properties
     private let viewModel: ProjectListViewModel
-    private var frc: NSFetchedResultsController<TodoItem>!
+    private var frc: NSFetchedResultsController<Project>!
 
     // MARK: - UI
 
     private lazy var tableView: UITableView = {
         let tv = UITableView(frame: .zero, style: .insetGrouped)
-        tv.register(TodoSummaryCell.self, forCellReuseIdentifier: TodoSummaryCell.reuseID)
+        tv.register(ProjectCell.self, forCellReuseIdentifier: ProjectCell.reuseID)
         tv.rowHeight = UITableView.automaticDimension
         tv.estimatedRowHeight = 64
         return tv
@@ -30,7 +29,7 @@ final class ProjectListViewController: UIViewController {
 
     private lazy var emptyStateLabel: UILabel = {
         let label = UILabel()
-        label.text = "No todos yet.\nTap + to get started!"
+        label.text = "No projects yet.\nTap + to create one!"
         label.textAlignment = .center
         label.numberOfLines = 2
         label.textColor = .secondaryLabel
@@ -58,7 +57,7 @@ final class ProjectListViewController: UIViewController {
     // MARK: - Setup
 
     private func setupUI() {
-        title = "All Todos"
+        title = "Projects"
         navigationItem.rightBarButtonItem = addButton
         view.backgroundColor = .systemGroupedBackground
 
@@ -92,13 +91,13 @@ final class ProjectListViewController: UIViewController {
     // MARK: - Actions
 
     @objc private func didTapAdd() {
-        let alert = UIAlertController(title: "New Todo", message: nil, preferredStyle: .alert)
-        alert.addTextField { $0.placeholder = "Task title..." }
+        let alert = UIAlertController(title: "New Project", message: nil, preferredStyle: .alert)
+        alert.addTextField { $0.placeholder = "Project name..." }
         alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
         alert.addAction(UIAlertAction(title: "Add", style: .default) { [weak self] _ in
-            guard let title = alert.textFields?.first?.text,
-                  !title.trimmingCharacters(in: .whitespaces).isEmpty else { return }
-            self?.viewModel.addTodo(title: title.trimmingCharacters(in: .whitespaces))
+            guard let name = alert.textFields?.first?.text,
+                  !name.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+            self?.viewModel.addProject(name: name.trimmingCharacters(in: .whitespaces))
         })
         present(alert, animated: true)
     }
@@ -118,30 +117,23 @@ extension ProjectListViewController: UITableViewDataSource {
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(
-            withIdentifier: TodoSummaryCell.reuseID, for: indexPath
-        ) as! TodoSummaryCell
-        let item = frc.object(at: indexPath)
-        cell.configure(with: item)
-
-        let objectID = item.objectID
-        cell.onToggle = { [weak self] in
-            guard let self,
-                  let obj = try? self.viewModel.context.existingObject(with: objectID) as? TodoItem
-            else { return }
-            self.viewModel.toggleCompletion(obj)
-        }
+            withIdentifier: ProjectCell.reuseID, for: indexPath
+        ) as! ProjectCell
+        let project = frc.object(at: indexPath)
+        cell.configure(with: project)
         return cell
-    }
-
-    func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
-        let sectionName = frc.sections?[section].name
-        return sectionName == "0" ? "Active" : "Completed"
     }
 }
 
 // MARK: - UITableViewDelegate
 
 extension ProjectListViewController: UITableViewDelegate {
+
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        tableView.deselectRow(at: indexPath, animated: true)
+        // let project = frc.object(at: indexPath)
+        // TODO: Navigate to TodoList for this project
+    }
 
     func tableView(
         _ tableView: UITableView,
@@ -150,7 +142,7 @@ extension ProjectListViewController: UITableViewDelegate {
         let objectID = frc.object(at: indexPath).objectID
         let deleteAction = UIContextualAction(style: .destructive, title: nil) { [weak self] _, _, done in
             guard let self,
-                  let obj = try? self.viewModel.context.existingObject(with: objectID) as? TodoItem
+                  let obj = try? self.viewModel.context.existingObject(with: objectID) as? Project
             else { done(false); return }
             self.viewModel.delete(obj)
             done(true)
@@ -168,7 +160,6 @@ extension ProjectListViewController: NSFetchedResultsControllerDelegate {
         tableView.beginUpdates()
     }
 
-    // 💡 Handle SECTION changes (thêm/xóa section khi FRC group thay đổi)
     func controller(
         _ controller: NSFetchedResultsController<NSFetchRequestResult>,
         didChange sectionInfo: NSFetchedResultsSectionInfo,
@@ -182,7 +173,6 @@ extension ProjectListViewController: NSFetchedResultsControllerDelegate {
         }
     }
 
-    // Handle ROW changes
     func controller(
         _ controller: NSFetchedResultsController<NSFetchRequestResult>,
         didChange anObject: Any,

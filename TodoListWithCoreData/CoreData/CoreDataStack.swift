@@ -15,14 +15,23 @@ final class CoreDataStack {
 
     // Designated init — public so tests can create in-memory variants
     init(inMemory: Bool = false) {
+        // 💡 Thay vì makeModelV1(), ta dùng makeModelV3()
         container = NSPersistentContainer(
             name: "TodoModel",
-            managedObjectModel: CoreDataStack.makeModelV1()
+            managedObjectModel: CoreDataStack.makeModelV3()
         )
 
+        let description = container.persistentStoreDescriptions.first ?? NSPersistentStoreDescription()
+        
+        // 💡 Interview: Bật Lightweight Migration
+        description.shouldMigrateStoreAutomatically = true
+        description.shouldInferMappingModelAutomatically = true
+        
         if inMemory {
-            container.persistentStoreDescriptions.first?.url = URL(fileURLWithPath: "/dev/null")
+            description.url = URL(fileURLWithPath: "/dev/null")
         }
+        
+        container.persistentStoreDescriptions = [description]
 
         container.loadPersistentStores { _, error in
             if let error = error as NSError? {

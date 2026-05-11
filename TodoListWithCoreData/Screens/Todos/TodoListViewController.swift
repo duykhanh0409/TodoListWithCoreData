@@ -231,6 +231,17 @@ extension TodoListViewController: UITableViewDataSource {
 
 extension TodoListViewController: UITableViewDelegate {
 
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        tableView.deselectRow(at: indexPath, animated: true)
+        let item = frc.object(at: indexPath)
+        
+        // Phase 3: Sử dụng Child Context edit screen
+        let formVM = TodoFormViewModel(parentContext: viewModel.context, existingTodo: item)
+        let formVC = TodoFormViewController(viewModel: formVM)
+        let nav = UINavigationController(rootViewController: formVC)
+        navigationController?.present(nav, animated: true)
+    }
+
     func tableView(_ tableView: UITableView,
                    trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath
     ) -> UISwipeActionsConfiguration? {

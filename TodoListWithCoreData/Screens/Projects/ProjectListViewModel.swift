@@ -13,34 +13,29 @@ final class ProjectListViewModel {
 
     // MARK: - FRC
     // 💡 Không dùng sectionNameKeyPath vì Project chỉ có 1 flat list
-    func makeFRC() -> NSFetchedResultsController<TodoItem> {
-        let request = TodoItem.allTodosFetchRequest()
+    func makeFRC() -> NSFetchedResultsController<Project> {
+        let request = Project.sortedFetchRequest()
         return NSFetchedResultsController(
             fetchRequest: request,
             managedObjectContext: context,
-            sectionNameKeyPath: "isCompleted",
+            sectionNameKeyPath: nil,
             cacheName: nil
         )
     }
 
     // MARK: - CRUD
 
-    func addTodo(title: String) {
-        let item = TodoItem(context: context)
-        item.id = UUID()
-        item.title = title
-        item.isCompleted = false
-        item.timestamp = Date()
+    func addProject(name: String, colorHex: String = "#007AFF") {
+        let project = Project(context: context)
+        project.id = UUID()
+        project.name = name
+        project.colorHex = colorHex
+        project.createdAt = Date()
         save()
     }
 
-    func toggleCompletion(_ item: TodoItem) {
-        item.isCompleted.toggle()
-        save()
-    }
-
-    func delete(_ item: TodoItem) {
-        context.delete(item)
+    func delete(_ project: Project) {
+        context.delete(project)
         save()
     }
 
