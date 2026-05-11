@@ -25,7 +25,7 @@ final class TodoFormViewModel {
             self.draftTodo = TodoItem(context: childContext)
             self.draftTodo.id = UUID()
             self.draftTodo.isCompleted = false
-            self.draftTodo.timestamp = Date()
+            self.draftTodo.createdAt = Date()
             self.draftTodo.priority = 0
             self.draftTodo.title = ""
         }

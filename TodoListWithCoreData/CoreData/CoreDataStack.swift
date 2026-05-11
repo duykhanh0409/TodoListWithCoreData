@@ -1,6 +1,6 @@
 import CoreData
 
-// MARK: - CoreDataStack (V1)
+// MARK: - CoreDataStack (V4)
 // Replaces the old CoreDataManager — cleaner, testable via dependency injection
 
 final class CoreDataStack {
@@ -15,10 +15,11 @@ final class CoreDataStack {
 
     // Designated init — public so tests can create in-memory variants
     init(inMemory: Bool = false) {
-        // 💡 Thay vì makeModelV1(), ta dùng makeModelV3()
+        // 💡 Interview: Mỗi lần nâng version, chỉ cần đổi makeModelV3() → makeModelV4()
+        //    CoreData sẽ tự Lightweight-migrate SQLite cũ lên schema mới
         container = NSPersistentContainer(
             name: "TodoModel",
-            managedObjectModel: CoreDataStack.makeModelV3()
+            managedObjectModel: CoreDataStack.makeModelV4()
         )
 
         let description = container.persistentStoreDescriptions.first ?? NSPersistentStoreDescription()

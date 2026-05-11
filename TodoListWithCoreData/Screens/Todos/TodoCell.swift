@@ -73,17 +73,19 @@ final class TodoCell: UITableViewCell {
     // MARK: - Configure
 
     func configure(with item: TodoItem) {
-        titleLabel.text = item.title
-
         // Format timestamp
         let formatter = RelativeDateTimeFormatter()
         formatter.unitsStyle = .abbreviated
-        timestampLabel.text = formatter.localizedString(for: item.timestamp, relativeTo: Date())
+        timestampLabel.text = formatter
+            .localizedString(for: item.createdAt, relativeTo: Date())
 
-        applyCompletedStyle(item.isCompleted)
+        // ✅ Pass item.title trực tiếp vào applyCompletedStyle
+        //    KHÔNG đọC lại từ titleLabel.text vì sau khi set attributedText,
+        //    titleLabel.text sẽ bị clear về nil bởi UIKit
+        applyCompletedStyle(isCompleted: item.isCompleted, title: item.title)
     }
 
-    private func applyCompletedStyle(_ isCompleted: Bool) {
+    private func applyCompletedStyle(isCompleted: Bool, title: String) {
         let iconName = isCompleted ? "checkmark.circle.fill" : "circle"
         let tint: UIColor = isCompleted ? .systemGreen : .systemGray3
         checkButton.setImage(UIImage(systemName: iconName), for: .normal)
@@ -95,10 +97,20 @@ final class TodoCell: UITableViewCell {
                .foregroundColor: UIColor.tertiaryLabel]
             : [.foregroundColor: UIColor.label]
 
-        titleLabel.attributedText = NSAttributedString(
-            string: titleLabel.text ?? "",
-            attributes: attrs
-        )
+        // ✅ Dùng title từ parameter — KHÔNG đọc titleLabel.text
+        titleLabel.attributedText = NSAttributedString(string: title, attributes: attrs)
+    }
+
+    // ✅ Reset cell về trạng thái sạch khi được reuse
+    //    Nếu không có hàm này, cell cũ có thể hiển thị strikethrough sai cho item mới
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        titleLabel.attributedText = nil
+        titleLabel.text = nil
+        timestampLabel.text = nil
+        checkButton.setImage(UIImage(systemName: "circle"), for: .normal)
+        checkButton.tintColor = .systemGray3
+        onToggle = nil
     }
 
     // MARK: - Action

@@ -86,7 +86,8 @@ final class TodoSummaryCell: UITableViewCell {
 
         let formatter = RelativeDateTimeFormatter()
         formatter.unitsStyle = .abbreviated
-        dateLabel.text = formatter.localizedString(for: item.timestamp, relativeTo: Date())
+        dateLabel.text = formatter
+            .localizedString(for: item.createdAt, relativeTo: Date())
     }
 
     @objc private func didTapCheck() { onToggle?() }

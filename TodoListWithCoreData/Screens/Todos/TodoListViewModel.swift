@@ -11,7 +11,6 @@ final class TodoListViewModel {
     weak var coordinator: AppCoordinator?
 
     // MARK: - State
-    // Dùng closure callback thay vì Combine (UIKit friendly)
     var onDataChanged: (() -> Void)?
 
     init(context: NSManagedObjectContext) {
@@ -33,7 +32,8 @@ final class TodoListViewModel {
         case .completed:
             let req = TodoItem.fetchRequest()
             req.predicate = NSPredicate(format: "isCompleted == true")
-            req.sortDescriptors = [NSSortDescriptor(keyPath: \TodoItem.timestamp, ascending: false)]
+            // V4: createdAt thay cho timestamp
+            req.sortDescriptors = [NSSortDescriptor(keyPath: \TodoItem.createdAt, ascending: false)]
             req.fetchBatchSize = 20
             request = req
         }
@@ -55,7 +55,9 @@ final class TodoListViewModel {
         item.id = UUID()
         item.title = title
         item.isCompleted = false
-        item.timestamp = Date()
+        item.createdAt = Date()   // V4: đổi từ timestamp → createdAt
+        item.priority = 0
+        item.sortOrder = 0
         save()
     }
 
@@ -69,16 +71,16 @@ final class TodoListViewModel {
         save()
     }
 
-    // MARK: - Batch Operations (Preview — sẽ dùng ở Phase 4)
+    // MARK: - Phase 5: Batch Operations
 
-    /// Xóa tất cả completed — không load vào RAM
-    /// 💡 Interview: NSBatchDeleteRequest bypass context, thao tác thẳng xuống SQLite
+    /// NSBatchDeleteRequest — bypass context, thao tác thẳng SQLite
+    /// 💡 Interview: Không tạo NSManagedObject → cực nhanh
+    ///    Nhưng PHẢI gọi mergeChanges() thủ công vì context không tự biết
     func deleteAllCompleted() {
         let request: NSFetchRequest<NSFetchRequestResult> = TodoItem.fetchRequest()
         request.predicate = NSPredicate(format: "isCompleted == true")
 
         let batchDelete = NSBatchDeleteRequest(fetchRequest: request)
-        // resultType = objectIDs để có thể merge vào context
         batchDelete.resultType = .resultTypeObjectIDs
 
         do {
@@ -92,6 +94,72 @@ final class TodoListViewModel {
             )
         } catch {
             print("❌ BatchDelete error: \(error)")
+        }
+    }
+
+    /// NSBatchUpdateRequest — cập nhật nhiều records không load vào RAM
+    /// 💡 Interview: 1 SQL UPDATE statement cho toàn bộ records thỏa predicate
+    func markAllDone() {
+        let request = NSBatchUpdateRequest(entityName: "TodoItem")
+        request.predicate = NSPredicate(format: "isCompleted == false")
+        request.propertiesToUpdate = ["isCompleted": true]
+        request.resultType = .updatedObjectIDsResultType
+
+        do {
+            let result = try context.execute(request) as? NSBatchUpdateResult
+            let updatedIDs = result?.result as? [NSManagedObjectID] ?? []
+
+            // 💡 Interview: Tương tự BatchDelete — PHẢI merge thủ công
+            NSManagedObjectContext.mergeChanges(
+                fromRemoteContextSave: [NSUpdatedObjectsKey: updatedIDs],
+                into: [context]
+            )
+            print("✅ Marked \(updatedIDs.count) todos as done")
+        } catch {
+            print("❌ BatchUpdate error: \(error)")
+        }
+    }
+
+    /// NSBatchInsertRequest — insert hàng loạt không tạo NSManagedObject
+    /// 💡 Interview: 10-100x nhanh hơn insert từng cái
+    ///    dictionaryHandler: được gọi lần lượt cho từng record, return true = dừng
+    func importSampleTodos(count: Int = 500, completion: @escaping (Int) -> Void) {
+        var index = 0
+        let priorities: [Int16] = [0, 1, 2, 3]
+
+        let batchInsert = NSBatchInsertRequest(
+            entity: TodoItem.entity(),
+            dictionaryHandler: { dict in
+                guard index < count else { return true } // return true = dừng loop
+
+                dict["id"] = UUID()
+                dict["title"] = "Sample Todo #\(index + 1)"
+                dict["isCompleted"] = Bool.random()
+                dict["createdAt"] = Date().addingTimeInterval(Double(-index * 3600))
+                dict["priority"] = priorities.randomElement() ?? 0
+                dict["sortOrder"] = Int32(index)
+                // dueDate, notes để nil vì là Optional
+
+                index += 1
+                return false // return false = tiếp tục
+            }
+        )
+        batchInsert.resultType = .objectIDs
+
+        do {
+            let result = try context.execute(batchInsert) as? NSBatchInsertResult
+            let insertedIDs = result?.result as? [NSManagedObjectID] ?? []
+
+            // Merge vào viewContext để FRC + UI tự cập nhật
+            NSManagedObjectContext.mergeChanges(
+                fromRemoteContextSave: [NSInsertedObjectsKey: insertedIDs],
+                into: [context]
+            )
+            print("✅ Imported \(insertedIDs.count) todos")
+            completion(insertedIDs.count)
+        } catch {
+            print("❌ BatchInsert error: \(error)")
+            completion(0)
         }
     }
 

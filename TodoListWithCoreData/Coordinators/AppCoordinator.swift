@@ -18,7 +18,8 @@ final class AppCoordinator {
         let tabBar = UITabBarController()
         tabBar.viewControllers = [
             makeAllTodosTab(),
-            makeFilteredTodosTab()
+            makeFilteredTodosTab(),
+            makeDevToolsTab()          // Phase 5: Dev Tools
         ]
         self.tabBarController = tabBar
         window.rootViewController = tabBar
@@ -56,6 +57,21 @@ final class AppCoordinator {
         return nav
     }
 
+    // MARK: - Tab 3: Dev Tools (Phase 5)
+
+    private func makeDevToolsTab() -> UINavigationController {
+        let vm = TodoListViewModel(context: coreDataStack.viewContext)
+        let vc = DevToolsViewController(viewModel: vm)
+        vc.tabBarItem = UITabBarItem(
+            title: "Dev Tools",
+            image: UIImage(systemName: "wrench.and.screwdriver"),
+            selectedImage: UIImage(systemName: "wrench.and.screwdriver.fill")
+        )
+        let nav = UINavigationController(rootViewController: vc)
+        nav.navigationBar.prefersLargeTitles = true
+        return nav
+    }
+
     // MARK: - Navigation Actions
 
     func showAddTodo() {
@@ -66,3 +82,4 @@ final class AppCoordinator {
         tabBarController?.present(nav, animated: true)
     }
 }
+

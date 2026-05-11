@@ -36,6 +36,13 @@ final class TodoListViewController: UIViewController {
         return sc
     }()
 
+    // Container để filterSegment luôn visible — độc lập với tableView
+    private lazy var filterBar: UIView = {
+        let v = UIView()
+        v.backgroundColor = .systemGroupedBackground
+        return v
+    }()
+
     private lazy var addButton = UIBarButtonItem(
         barButtonSystemItem: .add,
         target: self,
@@ -101,21 +108,33 @@ final class TodoListViewController: UIViewController {
         view.backgroundColor = .systemGroupedBackground
         navigationItem.rightBarButtonItems = [addButton, moreButton]
 
-        // ✅ Add to hierarchy FIRST — SnapKit cần superview trước khi makeConstraints
+        // filterBar luôn pinned phía trên — KHÔNG phụ thuộc vào tableView
+        filterBar.addSubview(filterSegment)
+        view.addSubview(filterBar)
         view.addSubview(tableView)
         view.addSubview(emptyStateView)
 
-        tableView.snp.makeConstraints { $0.edges.equalToSuperview() }
-        emptyStateView.snp.makeConstraints { $0.edges.equalToSuperview() }
+        filterBar.snp.makeConstraints { make in
+            make.top.equalTo(view.safeAreaLayoutGuide)
+            make.leading.trailing.equalToSuperview()
+            make.height.equalTo(52)
+        }
 
-        // ✅ Setup tableHeaderView SAU KHI tableView đã có frame
-        // Dùng frame-based cho header (không dùng SnapKit) để tránh ambiguous constraints
-        let screenWidth = UIScreen.main.bounds.width
-        let headerView = UIView(frame: CGRect(x: 0, y: 0, width: screenWidth, height: 52))
-        filterSegment.frame = CGRect(x: 16, y: 8, width: screenWidth - 32, height: 36)
-        filterSegment.autoresizingMask = [.flexibleWidth]
-        headerView.addSubview(filterSegment)
-        tableView.tableHeaderView = headerView
+        filterSegment.snp.makeConstraints { make in
+            make.leading.trailing.equalToSuperview().inset(16)
+            make.centerY.equalToSuperview()
+            make.height.equalTo(36)
+        }
+
+        // tableView và emptyStateView bắt đầu từ dưới filterBar
+        tableView.snp.makeConstraints { make in
+            make.top.equalTo(filterBar.snp.bottom)
+            make.leading.trailing.bottom.equalToSuperview()
+        }
+        emptyStateView.snp.makeConstraints { make in
+            make.top.equalTo(filterBar.snp.bottom)
+            make.leading.trailing.bottom.equalToSuperview()
+        }
     }
 
     // MARK: - FRC Setup
@@ -155,7 +174,7 @@ final class TodoListViewController: UIViewController {
         ) { [weak self] _ in
             self?.confirmAction(title: "Mark All Done") {
                 // Phase 4: NSBatchUpdateRequest — coming soon
-                print("TODO: NSBatchUpdateRequest")
+                self?.viewModel.markAllDone()
             }
         }
 
