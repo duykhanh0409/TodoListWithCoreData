@@ -19,6 +19,7 @@ final class AppCoordinator {
         tabBar.viewControllers = [
             makeAllTodosTab(),
             makeFilteredTodosTab(),
+            makeSearchTab(),           // Phase 6: Search
             makeDevToolsTab()          // Phase 5: Dev Tools
         ]
         self.tabBarController = tabBar
@@ -57,7 +58,22 @@ final class AppCoordinator {
         return nav
     }
 
-    // MARK: - Tab 3: Dev Tools (Phase 5)
+    // MARK: - Tab 3: Search (Phase 6)
+
+    private func makeSearchTab() -> UINavigationController {
+        let vm = SearchViewModel(context: coreDataStack.viewContext)
+        let vc = SearchViewController(viewModel: vm)
+        vc.tabBarItem = UITabBarItem(
+            title: "Search",
+            image: UIImage(systemName: "magnifyingglass"),
+            selectedImage: UIImage(systemName: "magnifyingglass")
+        )
+        let nav = UINavigationController(rootViewController: vc)
+        nav.navigationBar.prefersLargeTitles = true
+        return nav
+    }
+
+    // MARK: - Tab 4: Dev Tools (Phase 5)
 
     private func makeDevToolsTab() -> UINavigationController {
         let vm = TodoListViewModel(context: coreDataStack.viewContext)
